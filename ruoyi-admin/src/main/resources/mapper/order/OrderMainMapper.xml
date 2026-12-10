@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.order.mapper.OrderMainMapper">
+    
+    <resultMap type="OrderMain" id="OrderMainResult">
+        <result property="orderId"    column="order_id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="payStatus"    column="pay_status"    />
+        <result property="deliveryStatus"    column="delivery_status"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectOrderMainVo">
+        select order_id, order_no, customer_id, pay_status, delivery_status, create_time from order_main
+    </sql>
+
+    <select id="selectOrderMainList" parameterType="OrderMain" resultMap="OrderMainResult">
+        <include refid="selectOrderMainVo"/>
+        <where>  
+            <if test="orderNo != null  and orderNo != ''"> and order_no = #{orderNo}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="payStatus != null "> and pay_status = #{payStatus}</if>
+            <if test="deliveryStatus != null "> and delivery_status = #{deliveryStatus}</if>
+        </where>
+    </select>
+    
+    <select id="selectOrderMainByOrderId" parameterType="Long" resultMap="OrderMainResult">
+        <include refid="selectOrderMainVo"/>
+        where order_id = #{orderId}
+    </select>
+
+    <insert id="insertOrderMain" parameterType="OrderMain" useGeneratedKeys="true" keyProperty="orderId">
+        insert into order_main
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="payStatus != null">pay_status,</if>
+            <if test="deliveryStatus != null">delivery_status,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="payStatus != null">#{payStatus},</if>
+            <if test="deliveryStatus != null">#{deliveryStatus},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOrderMain" parameterType="OrderMain">
+        update order_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="payStatus != null">pay_status = #{payStatus},</if>
+            <if test="deliveryStatus != null">delivery_status = #{deliveryStatus},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="deleteOrderMainByOrderId" parameterType="Long">
+        delete from order_main where order_id = #{orderId}
+    </delete>
+
+    <delete id="deleteOrderMainByOrderIds" parameterType="String">
+        delete from order_main where order_id in 
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+</mapper>

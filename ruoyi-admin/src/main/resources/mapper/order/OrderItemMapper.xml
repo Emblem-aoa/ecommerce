@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.order.mapper.OrderItemMapper">
+    
+    <resultMap type="OrderItem" id="OrderItemResult">
+        <result property="itemId"    column="item_id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="buyQuantity"    column="buy_quantity"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap id="OrderItemOrderMainResult" type="OrderItem" extends="OrderItemResult">
+        <collection property="orderMainList" ofType="OrderMain" column="item_id" select="selectOrderMainList" />
+    </resultMap>
+
+    <resultMap type="OrderMain" id="OrderMainResult">
+        <result property="orderId"    column="order_id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="payStatus"    column="pay_status"    />
+        <result property="deliveryStatus"    column="delivery_status"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectOrderItemVo">
+        select item_id, order_id, customer_id, buy_quantity, create_time from order_item
+    </sql>
+
+    <select id="selectOrderItemList" parameterType="OrderItem" resultMap="OrderItemResult">
+        <include refid="selectOrderItemVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="buyQuantity != null "> and buy_quantity = #{buyQuantity}</if>
+        </where>
+    </select>
+    
+    <select id="selectOrderItemByItemId" parameterType="Long" resultMap="OrderItemOrderMainResult">
+        select item_id, order_id, customer_id, buy_quantity, create_time
+        from order_item
+        where item_id = #{itemId}
+    </select>
+
+    <select id="selectOrderMainList" resultMap="OrderMainResult">
+        select order_id, order_no, customer_id, pay_status, delivery_status, create_time
+        from order_main
+        where order_id = #{order_id}
+    </select>
+
+    <insert id="insertOrderItem" parameterType="OrderItem" useGeneratedKeys="true" keyProperty="itemId">
+        insert into order_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="buyQuantity != null">buy_quantity,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="buyQuantity != null">#{buyQuantity},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOrderItem" parameterType="OrderItem">
+        update order_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="buyQuantity != null">buy_quantity = #{buyQuantity},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where item_id = #{itemId}
+    </update>
+
+    <delete id="deleteOrderItemByItemId" parameterType="Long">
+        delete from order_item where item_id = #{itemId}
+    </delete>
+
+    <delete id="deleteOrderItemByItemIds" parameterType="String">
+        delete from order_item where item_id in 
+        <foreach item="itemId" collection="array" open="(" separator="," close=")">
+            #{itemId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteOrderMainByOrderIds" parameterType="String">
+        delete from order_main where order_id in 
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOrderMainByOrderId" parameterType="Long">
+        delete from order_main where order_id = #{orderId}
+    </delete>
+
+    <insert id="batchOrderMain">
+        insert into order_main( order_id, order_no, customer_id, pay_status, delivery_status, create_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.orderId}, #{item.orderNo}, #{item.customerId}, #{item.payStatus}, #{item.deliveryStatus}, #{item.createTime})
+        </foreach>
+    </insert>
+</mapper>

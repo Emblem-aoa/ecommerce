@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.qcluser.mapper.QclUserMapper">
+    
+    <resultMap type="QclUser" id="QclUserResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="phone"    column="phone"    />
+        <result property="address"    column="address"    />
+    </resultMap>
+
+    <sql id="selectQclUserVo">
+        select id, name, phone, address from qcl_user
+    </sql>
+
+    <select id="selectQclUserList" parameterType="QclUser" resultMap="QclUserResult">
+        <include refid="selectQclUserVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+        </where>
+    </select>
+    
+    <select id="selectQclUserById" parameterType="Long" resultMap="QclUserResult">
+        <include refid="selectQclUserVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertQclUser" parameterType="QclUser" useGeneratedKeys="true" keyProperty="id">
+        insert into qcl_user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="address != null">address,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="address != null">#{address},</if>
+         </trim>
+    </insert>
+
+    <update id="updateQclUser" parameterType="QclUser">
+        update qcl_user
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteQclUserById" parameterType="Long">
+        delete from qcl_user where id = #{id}
+    </delete>
+
+    <delete id="deleteQclUserByIds" parameterType="String">
+        delete from qcl_user where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

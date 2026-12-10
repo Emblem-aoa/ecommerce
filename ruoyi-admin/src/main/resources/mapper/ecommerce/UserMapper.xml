@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ecommerce.mapper.UserMapper">
+
+    <resultMap type="com.ruoyi.ecommerce.entity.User" id="UserResult">
+        <id     property="id"         column="id"          />
+        <result property="username"   column="username"    />
+        <result property="password"   column="password"    />
+        <result property="nickname"   column="nickname"    />
+        <result property="phone"      column="phone"       />
+        <result property="email"      column="email"       />
+        <result property="role"       column="role"        />
+        <result property="status"     column="status"      />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectUserVo">
+        select id, username, password, nickname, phone, email, role, status, create_time, update_time
+        from t_user
+    </sql>
+
+    <!-- 按用户名查询（登录与查重使用，全部 #{} 预编译） -->
+    <select id="selectByUsername" parameterType="String" resultMap="UserResult">
+        <include refid="selectUserVo" />
+        where username = #{username}
+    </select>
+
+    <!-- 按主键查询 -->
+    <select id="selectById" parameterType="Long" resultMap="UserResult">
+        <include refid="selectUserVo" />
+        where id = #{id}
+    </select>
+
+    <!-- 新增用户，useGeneratedKeys 回显自增主键到 user.id -->
+    <insert id="insert" parameterType="com.ruoyi.ecommerce.entity.User" useGeneratedKeys="true" keyProperty="id">
+        insert into t_user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="username != null and username != ''">username,</if>
+            <if test="password != null and password != ''">password,</if>
+            <if test="nickname != null">nickname,</if>
+            <if test="phone != null">phone,</if>
+            <if test="email != null">email,</if>
+            <if test="role != null">role,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="username != null and username != ''">#{username},</if>
+            <if test="password != null and password != ''">#{password},</if>
+            <if test="nickname != null">#{nickname},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="email != null">#{email},</if>
+            <if test="role != null">#{role},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新个人资料：只允许改昵称、手机号、邮箱 -->
+    <update id="updateProfile" parameterType="com.ruoyi.ecommerce.entity.User">
+        update t_user
+        <trim prefix="set" suffixOverrides=",">
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            update_time = now(),
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!-- 更新密码：写入 BCrypt 密文 -->
+    <update id="updatePassword">
+        update t_user
+        set password = #{password},
+            update_time = now()
+        where id = #{id}
+    </update>
+
+    <!-- 用户列表：<where> + <if> 实现可选关键字查询 -->
+    <select id="selectList" resultMap="UserResult">
+        <include refid="selectUserVo" />
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username like concat('%', #{keyword}, '%') OR nickname like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by id asc
+    </select>
+
+    <!-- 按主键删除 -->
+    <delete id="deleteById" parameterType="Long">
+        delete from t_user where id = #{id}
+    </delete>
+
+</mapper>
