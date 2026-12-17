@@ -72,6 +72,12 @@ public class EcommerceSecurityConfig
             .authorizeRequests(requests -> requests
                 // 注册、登录放行
                 .antMatchers("/api/auth/**").permitAll()
+                // 实验三：支付宝异步回调公开（需验签，支付宝服务器无 JWT）
+                .antMatchers("/api/alipay/notify").permitAll()
+                // 实验三：模拟支付回调公开（本地演示用）
+                .antMatchers("/api/pay/mock/**").permitAll()
+                // 实验三：未登录临时购物车（Cookie 标识）
+                .antMatchers("/api/guest/**").permitAll()
                 // 后台管理接口仅 ADMIN 可访问
                 .antMatchers("/api/admin/**").hasRole("ADMIN")
                 // 其余 /api/** 需登录认证

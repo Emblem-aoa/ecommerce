@@ -176,6 +176,13 @@
                 <version>${jwt.version}</version>
             </dependency>
 
+            <!-- 实验三：支付宝沙箱支付 SDK（ALL 版自包含依赖，避免 bcprov 冲突） -->
+            <dependency>
+                <groupId>com.alipay.sdk</groupId>
+                <artifactId>alipay-sdk-java</artifactId>
+                <version>4.40.467.ALL</version>
+            </dependency>
+
             <!-- 验证码 -->
             <dependency>
                 <groupId>pro.fessional</groupId>

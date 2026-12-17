@@ -1,10 +1,15 @@
 package com.ruoyi.ecommerce.controller;
 
+import com.ruoyi.ecommerce.cart.controller.GuestCartController;
+import com.ruoyi.ecommerce.cart.service.CartService;
 import com.ruoyi.ecommerce.dto.LoginDTO;
 import com.ruoyi.ecommerce.dto.RegisterDTO;
+import com.ruoyi.ecommerce.entity.User;
 import com.ruoyi.ecommerce.service.UserService;
 import com.ruoyi.ecommerce.vo.LoginVO;
 import com.ruoyi.ecommerce.vo.Result;
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +30,10 @@ public class AuthController
 {
     @Autowired
     private UserService userService;
+
+    /** 实验三：登录后合并未登录临时购物车 */
+    @Autowired
+    private CartService cartService;
 
     /**
      * 用户注册
@@ -48,8 +57,33 @@ public class AuthController
      * @return 统一结果，data 为 LoginVO（含 access_token 与用户名）
      */
     @PostMapping("/login")
-    public Result<LoginVO> login(@Valid @RequestBody LoginDTO dto)
+    public Result<LoginVO> login(@Valid @RequestBody LoginDTO dto, HttpServletRequest request)
     {
-        return Result.success(userService.login(dto));
+        LoginVO vo = userService.login(dto);
+        // 实验三：登录成功后合并未登录临时购物车（Cookie 中的 GUEST_CART_ID）
+        if (request != null && request.getCookies() != null)
+        {
+            for (Cookie c : request.getCookies())
+            {
+                if (GuestCartController.GUEST_COOKIE.equals(c.getName())
+                        && c.getValue() != null && !c.getValue().trim().isEmpty())
+                {
+                    try
+                    {
+                        User user = userService.getByUsername(dto.getUsername());
+                        if (user != null)
+                        {
+                            cartService.mergeGuestCart(c.getValue().trim(), user.getId());
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        // 合并失败不影响登录
+                    }
+                    break;
+                }
+            }
+        }
+        return Result.success(vo);
     }
 }

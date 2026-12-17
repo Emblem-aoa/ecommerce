@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ecommerce.pay.mapper.PayCallbackLogMapper">
+
+    <resultMap type="com.ruoyi.ecommerce.pay.entity.PayCallbackLog" id="PayCallbackLogResult">
+        <id     property="id"            column="id"             />
+        <result property="orderNo"       column="order_no"       />
+        <result property="tradeNo"       column="trade_no"       />
+        <result property="tradeStatus"   column="trade_status"   />
+        <result property="totalAmount"   column="total_amount"   />
+        <result property="processStatus" column="process_status" />
+        <result property="errorMsg"      column="error_msg"      />
+        <result property="rawParams"     column="raw_params"     />
+        <result property="createdAt"     column="created_at"     />
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ruoyi.ecommerce.pay.entity.PayCallbackLog" useGeneratedKeys="true" keyProperty="id">
+        insert into t_pay_callback_log
+        (order_no, trade_no, trade_status, total_amount, process_status, error_msg, raw_params)
+        values
+        (#{orderNo}, #{tradeNo}, #{tradeStatus}, #{totalAmount}, #{processStatus}, #{errorMsg}, #{rawParams})
+    </insert>
+
+    <update id="updateProcessStatus">
+        update t_pay_callback_log
+        set process_status = #{processStatus}, error_msg = #{errorMsg}
+        where id = #{id}
+    </update>
+
+    <select id="countSuccessByOrderNo" parameterType="String" resultType="int">
+        select count(*) from t_pay_callback_log
+        where order_no = #{orderNo} and process_status = 1
+    </select>
+
+    <select id="selectByOrderNo" parameterType="String" resultMap="PayCallbackLogResult">
+        select id, order_no, trade_no, trade_status, total_amount, process_status, error_msg, raw_params, created_at
+        from t_pay_callback_log
+        where order_no = #{orderNo}
+        order by created_at asc
+    </select>
+
+</mapper>

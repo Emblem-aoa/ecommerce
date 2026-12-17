@@ -23,6 +23,31 @@ jwt:
   # refresh_token 有效期，单位毫秒，默认 7 天（604800000 ms）
   refresh-expire: 604800000
 
+# 实验三：电商购物车与订单支付功能模块 业务配置
+order:
+  # 下单幂等令牌有效期，单位毫秒，默认 15 分钟（900000 ms）
+  idem-token-expire: 900000
+  # 库存扣减模式：sql（数据库 CAS）或 lua（Redis Lua 原子扣减）
+  stock-mode: sql
+
+# 实验三：支付宝沙箱支付配置
+# 需在支付宝开放平台沙箱申请后填写真实值；未配置时使用模拟支付（alipay_mock）
+alipay:
+  # 应用 ID（沙箱）
+  app-id: "2021000000000000"
+  # 商户私钥（RSA2，PKCS8 格式，一行字符串）
+  merchant-private-key: ""
+  # 支付宝公钥（RSA2）
+  alipay-public-key: ""
+  # 网关地址（沙箱）
+  gateway-url: "https://openapi-sandbox.dl.alipaydev.com/gateway.do"
+  # 异步回调地址（支付宝服务器可访问的公网地址）
+  notify-url: "http://localhost:8089/api/alipay/notify"
+  # 同步返回地址
+  return-url: "http://localhost:8089/api/pay/return"
+  # 是否启用沙箱真实对接（false 时 /api/pay/** 使用模拟支付，便于本地演示）
+  sandbox-enabled: false
+
 
 # 开发环境配置
 server:

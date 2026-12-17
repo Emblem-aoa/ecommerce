@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ecommerce.order.mapper.ProductStockMapper">
+
+    <resultMap type="com.ruoyi.qcl.product.domain.Product" id="ProductResult">
+        <id     property="id"          column="id"          />
+        <result property="name"        column="name"        />
+        <result property="price"       column="price"       />
+        <result property="stock"       column="stock"       />
+        <result property="categoryId"  column="category_id" />
+        <result property="imageUrl"    column="image_url"   />
+        <result property="description" column="description" />
+        <result property="status"      column="status"      />
+        <result property="createTime"  column="create_time" />
+    </resultMap>
+
+    <select id="selectProductById" parameterType="Long" resultMap="ProductResult">
+        select id, name, price, stock, category_id, image_url, description, status, create_time
+        from t_product
+        where id = #{id}
+    </select>
+
+    <!-- 库存 CAS 扣减：只有库存足够才更新，返回影响行数 -->
+    <update id="decreaseStockCas">
+        update t_product
+        set stock = stock - #{qty}
+        where id = #{id} and stock &gt;= #{qty}
+    </update>
+
+    <!-- 回滚库存 -->
+    <update id="increaseStock">
+        update t_product
+        set stock = stock + #{qty}
+        where id = #{id}
+    </update>
+
+</mapper>

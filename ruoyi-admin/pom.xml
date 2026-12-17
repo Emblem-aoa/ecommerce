@@ -89,6 +89,12 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- 实验三：支付宝沙箱支付 SDK -->
+        <dependency>
+            <groupId>com.alipay.sdk</groupId>
+            <artifactId>alipay-sdk-java</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
